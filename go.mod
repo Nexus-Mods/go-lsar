@@ -1,4 +1,4 @@
-module gitlab.com/bassforce86/go-lsar
+module gitlab.nexdev.uk/pub/go-lsar
 
 go 1.14
 
