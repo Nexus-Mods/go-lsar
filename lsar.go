@@ -13,6 +13,7 @@ type ArchiveOptions struct {
 	List    bool
 	AsJSON  bool
 	RunTest bool
+	Timeout int
 }
 
 // ArchiveInfo is the base information from the extracted archive
@@ -107,8 +108,20 @@ func GetArchiveContents(opts ArchiveOptions) (ArchiveInfo, ArchiveErrors) {
 
 	options := parseOptions(opts)
 
-	result := exec.Command("sh", "-c", fmt.Sprintf("lsar %v \"%s\"", strings.Join(options, " "), opts.Path))
+	timeout := ""
+	if opts.Timeout > 0 {
+		if !commandExists("timeout") {
+			return archive, ArchiveErrors{ArchiveError{In: "commandExists", Detail: "timeout not installed or no available alias present"}}
+		}
+		timeout = fmt.Sprintf("timeout %v ", opts.Timeout)
+	}
+
+	result := exec.Command("sh", "-c", fmt.Sprintf("%slsar %v \"%s\"", timeout, strings.Join(options, " "), opts.Path))
 	output, err := result.CombinedOutput()
+
+	if err != nil {
+		return archive, ArchiveErrors{ArchiveError{In: "GetArchiveContents", Detail: err.Error()}}
+	}
 
 	err = json.Unmarshal(output, &archive)
 

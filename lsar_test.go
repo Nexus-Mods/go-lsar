@@ -49,7 +49,7 @@ func TestGetArchiveContents(t *testing.T) {
 			name: "should return the contents of an archive",
 			args: args{
 				opts: ArchiveOptions{
-					Path:    "/test_files/test.zip",
+					Path:    "./test_files/test.zip",
 					List:    true,
 					AsJSON:  true,
 					RunTest: true,
@@ -57,6 +57,7 @@ func TestGetArchiveContents(t *testing.T) {
 			},
 			want: ArchiveInfo{
 				FormatVersion: 2,
+				FormatName:    "Zip",
 				Confidence:    0,
 				Properties: ArchiveProperties{
 					IsCorrupted:      0,
@@ -64,9 +65,33 @@ func TestGetArchiveContents(t *testing.T) {
 					VolumeScanFailed: 0,
 					Volumes:          []string(nil),
 				},
-				Contents: []ArchiveContents(nil),
+				Contents: []ArchiveContents{
+					{
+						IsDirectory: 1,
+						FileName:    "test_files",
+					},
+					{
+						IsDirectory: 0,
+						FileName:    "test_files/test.txt",
+						TestResult:  "ok",
+					},
+				},
 			},
 			wantErr: false,
+		},
+		{
+			name: "should return error on timeout",
+			args: args{
+				opts: ArchiveOptions{
+					Path:    "./test_files/big.zip",
+					List:    true,
+					AsJSON:  true,
+					RunTest: true,
+					Timeout: 1,
+				},
+			},
+			want:    ArchiveInfo{},
+			wantErr: true,
 		},
 	}
 	for _, tt := range tests {
